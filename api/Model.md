@@ -10,7 +10,8 @@ Abstract base class for creating ORM-style models with automatic CRUD operations
 class User extends Model<UserData> {
     protected configuration = {
         table: 'users',
-        primaryKey: 'id'
+        primaryKey: 'id',
+        customAdapter: 'main' // <-- Name of adapter to use (not optional if no default adapter)
     };
 }
 
