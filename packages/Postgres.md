@@ -26,7 +26,11 @@ await db.connect({
 
 Container.getInstance().registerAdapter('default', db, true);
 
-await db.createTable('users', (table) => {
+// Create tables using schema builder
+import { PostgresSchemaBuilder } from '@iamkirbki/database-handler-pg';
+const schema = new PostgresSchemaBuilder(db);
+
+await schema.createTable('users', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('name', 100);
     table.string('email', 100).unique();
@@ -56,7 +60,11 @@ await db.connect({
 ## Schema Builder
 
 ```typescript
-await db.createTable('posts', (table) => {
+import { PostgresSchemaBuilder } from '@iamkirbki/database-handler-pg';
+
+const schema = new PostgresSchemaBuilder(db);
+
+await schema.createTable('posts', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('title', 200);      // VARCHAR(200)
     table.text('content');           // TEXT

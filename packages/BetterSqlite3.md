@@ -17,7 +17,11 @@ import { Container, Table } from '@iamkirbki/database-handler-core';
 const db = new BetterSqlite3Adapter('./database.db');
 Container.getInstance().registerAdapter('default', db, true);
 
-await db.createTable('users', (table) => {
+// Create tables using schema builder
+import { BetterSqlite3SchemaBuilder } from '@iamkirbki/database-handler-bettersqlite3';
+const schema = new BetterSqlite3SchemaBuilder(db);
+
+await schema.createTable('users', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('name', 100);
     table.string('email', 100).unique();
@@ -40,7 +44,11 @@ const db = new BetterSqlite3Adapter(database?: string | Database);
 ## Schema Builder
 
 ```typescript
-await db.createTable('posts', (table) => {
+import { BetterSqlite3SchemaBuilder } from '@iamkirbki/database-handler-bettersqlite3';
+
+const schema = new BetterSqlite3SchemaBuilder(db);
+
+await schema.createTable('posts', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('title', 200);      // VARCHAR(200)
     table.text('content');           // TEXT

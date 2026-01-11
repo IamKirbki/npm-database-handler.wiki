@@ -2,10 +2,17 @@
 
 ## Introduction
 
-The Schema Builder provides a fluent API for creating and modifying database tables. Use it through the `createTable` and `alterTable` methods on your database adapter.
+The Schema Builder provides a fluent API for creating and modifying database tables. You need to instantiate it with your adapter.
 
 ```typescript
-await db.createTable('users', (table) => {
+import { BetterSqlite3Adapter, BetterSqlite3SchemaBuilder } from '@iamkirbki/database-handler-bettersqlite3';
+
+const adapter = new BetterSqlite3Adapter();
+adapter.connect('./database.db');
+
+const schema = new BetterSqlite3SchemaBuilder(adapter);
+
+await schema.createTable('users', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('email').unique();
     table.timestamps();
@@ -17,7 +24,14 @@ await db.createTable('users', (table) => {
 Use `createTable` to create a new table:
 
 ```typescript
-await db.createTable('users', (table) => {
+import { PostgresAdapter, PostgresSchemaBuilder } from '@iamkirbki/database-handler-pg';
+
+const adapter = new PostgresAdapter();
+await adapter.connect({ host: 'localhost', database: 'myapp' });
+
+const schema = new PostgresSchemaBuilder(adapter);
+
+await schema.createTable('users', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('username', 50).unique();
     table.string('email', 100).unique();
@@ -31,11 +45,13 @@ await db.createTable('users', (table) => {
 Use `alterTable` to add columns to an existing table:
 
 ```typescript
-await db.alterTable('users', (table) => {
+await schema.alterTable('users', (table) => {
     table.string('phone_number', 20).nullable();
     table.integer('role_id').foreignKey('roles', 'id');
 });
 ```
+
+**Note:** `alterTable` is not fully implemented yet in current adapters.
 
 ## Column Types
 
@@ -128,7 +144,14 @@ table.morphs('commentable');
 ## Example: Complete Table
 
 ```typescript
-await db.createTable('posts', (table) => {
+import { BetterSqlite3Adapter, BetterSqlite3SchemaBuilder } from '@iamkirbki/database-handler-bettersqlite3';
+
+const adapter = new BetterSqlite3Adapter();
+adapter.connect('./database.db');
+
+const schema = new BetterSqlite3SchemaBuilder(adapter);
+
+await schema.createTable('posts', (table) => {
     table.integer('id').primaryKey().increments();
     table.string('title', 200);
     table.text('content');
