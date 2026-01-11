@@ -2,60 +2,24 @@
 
 Core abstractions and interfaces for the Kirbkis Database Handler library.
 
-## Table of Contents
-
-- [Installation](#installation)
-- [Overview](#overview)
-- [Quick Start](#quick-start)
-- [Documentation](#documentation)
-- [API Reference](#api-reference)
-- [Types](#types)
-- [Interfaces](#interfaces)
-- [Advanced Usage](#advanced-usage)
-- [Parameter Binding](#parameter-binding)
-- [License](#license)
-- [Links](#links)
-
 ## Installation
 
 ```bash
 npm install @iamkirbki/database-handler-core
 ```
 
-> **Note:** You'll also need to install a database adapter:
-> - `@iamkirbki/database-handler-better-sqlite3` for SQLite
+> **Note:** You need a database adapter:
+> - `@iamkirbki/database-handler-bettersqlite3` for SQLite
 > - `@iamkirbki/database-handler-pg` for PostgreSQL
 
-## Overview
-
-This package provides the core abstractions, interfaces, and base classes used by all database adapters. It includes:
-
-- **Base Classes** - Query, Record, Table
-- **Helpers** - QueryStatementBuilder for SQL generation
-- **Abstract Classes** - Model, SchemaTableBuilder
-- **Interfaces** - IDatabaseAdapter, ISchemaBuilder, IStatementAdapter
-- **Runtime** - Container singleton for adapter management
-- **Types** - TypeScript type definitions
-
----
-
 ## Quick Start
-
-### 1. Install Dependencies
-
-```bash
-npm install @iamkirbki/database-handler-core
-npm install @iamkirbki/database-handler-pg  # or better-sqlite3
-```
-
-### 2. Setup Adapter
 
 ```typescript
 import { Container } from '@iamkirbki/database-handler-core';
 import { PostgresAdapter } from '@iamkirbki/database-handler-pg';
 
+// Setup adapter
 const db = new PostgresAdapter();
-//Connect with poolconfig for pg and filepath for sqlite
 await db.connect({
     host: 'localhost',
     port: 5432,
@@ -63,25 +27,17 @@ await db.connect({
 });
 
 Container.getInstance().registerAdapter('default', db, true);
-```
 
-### 3. Use Core Classes
-
-```typescript
+// Use core classes
 import { Table, Record, Query } from '@iamkirbki/database-handler-core';
 
-// Table instance
 const usersTable = new Table('users');
 const users = await usersTable.Records<User>();
 
-// Record instance
 const user = new Record<User>('users', { name: 'Alice' });
 await user.Insert();
-
-// Update record (requires newValues and primaryKey)
 await user.Update({ name: 'Alice Smith' }, { id: user.values.id });
 
-// Raw queries
 const query = new Query({
     tableName: 'users',
     query: 'SELECT * FROM users WHERE age > @age',
@@ -90,74 +46,31 @@ const query = new Query({
 const results = await query.All<User>();
 ```
 
----
-
-## Documentation
-
-### Detailed Guides
-
-- **[Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query)** - Raw SQL queries with parameter binding
-- **[Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table)** - High-level table operations
-- **[Record](https://github.com/IamKirbki/npm-database-handler/wiki/Record)** - Single row CRUD operations
-- **[Model](https://github.com/IamKirbki/npm-database-handler/wiki/Model)** - ORM-style models with relationships
-- **[QueryStatementBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/QueryStatementBuilder)** - Programmatic SQL building
-- **[SchemaTableBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/SchemaTableBuilder)** - Table schema definitions
-
-### Runtime & Container
-
-- **[Container](https://github.com/IamKirbki/npm-database-handler/wiki/Container)** - Singleton for managing database adapters
-- **[Repository](https://github.com/IamKirbki/npm-database-handler/wiki/Repository)** - Internal data access layer for Models
-
-### Custom Adapters
-
-- **[Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide)** - Build your own database adapter
-
----
-
-## API Reference
+## Core API
 
 ### [Container](https://github.com/IamKirbki/npm-database-handler/wiki/Container)
 
-Singleton for managing database adapters:
+Manage database adapters:
 
 ```typescript
-import { Container } from '@iamkirbki/database-handler-core';
-
 const container = Container.getInstance();
-
-// Register default adapter
 container.registerAdapter('default', dbAdapter, true);
-
-// Register named adapter
 container.registerAdapter('analytics', analyticsAdapter);
 
-// Get adapter
 const adapter = container.getAdapter();
-const namedAdapter = container.getAdapter('analytics');
 ```
 
+### [Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table)
 
-
-#### [Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table)
-
-High-level interface for table operations:
+High-level table operations:
 
 ```typescript
 const table = new Table('users');
 
-// Fetch records
 const users = await table.Records<User>({ where: { status: 'active' } });
-
-// Fetch single record
 const user = await table.Record<User>({ where: { id: 1 } });
-
-// Insert
 await table.Insert({ name: 'Bob', email: 'bob@example.com' });
 
-// Count
-const count = await table.RecordsCount();
-
-// JOIN
 const results = await table.Join<User>({
     fromTable: 'posts',
     joinType: 'INNER',
@@ -165,26 +78,20 @@ const results = await table.Join<User>({
 });
 ```
 
+### [Record](https://github.com/IamKirbki/npm-database-handler/wiki/Record)
 
-
-#### [Record](../api/Record.md)
-
-Single row with CRUD operations:
+Single row CRUD operations:
 
 ```typescript
-// Create
 const record = new Record<User>('users', { name: 'Alice' });
 await record.Insert();
-
-// Delete (requires primaryKey parameter)
-await record.Delete({ id: 1 });  // Soft delete if deleted_at column exists, otherwise hard delete
+await record.Update({ name: 'Alice Smith' }, { id: 1 });
+await record.Delete({ id: 1 });
 ```
 
+### [Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query)
 
-
-#### [Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query)
-
-Raw SQL query execution:
+Raw SQL queries:
 
 ```typescript
 const query = new Query({
@@ -193,175 +100,77 @@ const query = new Query({
     parameters: { age: 18 }
 });
 
-// Execute and get all results
 const users = await query.All<User>();
-
-// Get first result
 const user = await query.Get<User>();
-
-// Run INSERT/UPDATE/DELETE
-await query.Run();
-
-// Get count
-const count = await query.Count();
 ```
 
-
-
-#### [QueryStatementBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/QueryStatementBuilder)
+### [QueryStatementBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/QueryStatementBuilder)
 
 Build SQL programmatically:
 
 ```typescript
 import { QueryStatementBuilder } from '@iamkirbki/database-handler-core';
 
-// SELECT
 const sql = QueryStatementBuilder.BuildSelect('users', {
     where: { status: 'active' },
     orderBy: 'created_at DESC',
     limit: 10
 });
 
-// INSERT
 const insertSql = QueryStatementBuilder.BuildInsert('users', {
     name: 'Alice',
     email: 'alice@example.com'
 });
-
-// UPDATE
-const updateSql = QueryStatementBuilder.BuildUpdate('users',
-    { name: 'Alice Smith' },
-    { where: { id: 1 } }
-);
-
-// DELETE
-const deleteSql = QueryStatementBuilder.BuildDelete('users', {
-    where: { status: 'inactive' }
-});
 ```
 
----
-
-## Interfaces
-
-See [Interfaces Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/Adapters) for complete guide.
-
-### [IDatabaseAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter)
-
-Core interface that all database adapters must implement:
-
-```typescript
-interface IDatabaseAdapter {
-    connect(config: any): Promise<void>;
-    disconnect(): Promise<void>;
-    execute(query: string, params?: any): Promise<any>;
-    // ... more methods if needed
-}
-```
-
-### [ISchemaBuilder](../adapters/ISchemaBuilder.md)
-
-Interface for schema operations:
-
-```typescript
-interface ISchemaBuilder {
-    createTable(name: string, callback: (table: SchemaTableBuilder) => void): Promise<void>;
-    alterTable(oldName: string, callback: (table: SchemaTableBuilder) => void): Promise<void>;
-    dropTable(name: string): Promise<void>;
-}
-```
-
-### [IStatementAdapter](../adapters/IStatementAdapter.md)
-
-Interface for statement execution:
-
-```typescript
-interface IStatementAdapter {
-    execute(sql: string, params?: any): Promise<any>;
-    query(sql: string, params?: any): Promise<any[]>;
-}
-```
-
----
-
-## Advanced Usage
-
-### Multiple Adapters
-
-```typescript
-// Register multiple database connections
-const container = Container.getInstance();
-
-container.registerAdapter('main', mainDb, true);  // Default
-container.registerAdapter('analytics', analyticsDb);
-container.registerAdapter('cache', cacheDb);
-
-// Use specific adapter
-const table = new Table('events', 'analytics');
-const events = await table.Records<Event>();
-```
-
-### Custom Models
+## Model Usage
 
 Extend the Model class (see [Model](https://github.com/IamKirbki/npm-database-handler/wiki/Model)):
 
 ```typescript
 import { Model } from '@iamkirbki/database-handler-core';
 
-type UserData = {
-    id: number;
-    first_name: string;
-    last_name: string;
-    email: string;
-};
-
 class User extends Model<UserData> {
     protected tableName = 'users';
     
-    // Custom instance method
     getFullName(): string {
         return `${this.values.first_name} ${this.values.last_name}`;
     }
     
-    // Custom static method
     static async findByEmail(email: string): Promise<User | undefined> {
         return await this.findOne({ where: { email } });
     }
 }
 
-// Use static methods to find records
 const user = await User.find(1).first();
 if (user) {
-    console.log(user.getFullName()); // "John Doe"
+    console.log(user.getFullName());
     user.values.first_name = 'Jane';
     await user.save();
 }
 
-const alice = await User.findByEmail('alice@example.com');
-
-// Create new record with static method
 const newUser = await User.set({
     first_name: 'Bob',
     last_name: 'Smith',
     email: 'bob@example.com'
 }).save();
-
-// Or create instance first, then use methods and save
-const charlie = new User();
-charlie.set({
-    first_name: 'Charlie',
-    last_name: 'Brown',
-    email: 'charlie@example.com'
-});
-console.log(charlie.getFullName()); // "Charlie Brown"
-await charlie.save(); // Insert into database
 ```
 
----
+## Multiple Adapters
+
+```typescript
+const container = Container.getInstance();
+
+container.registerAdapter('main', mainDb, true);
+container.registerAdapter('analytics', analyticsDb);
+
+const table = new Table('events', 'analytics');
+const events = await table.Records<Event>();
+```
 
 ## Parameter Binding
 
-Always use `@paramName` syntax (both PostgreSQL and SQLite):
+Always use `@paramName` syntax:
 
 ```typescript
 // ✅ Correct
@@ -369,18 +178,17 @@ const query = new Query({
     query: 'SELECT * FROM users WHERE age > @age AND status = @status',
     parameters: { age: 18, status: 'active' }
 });
-
-// ❌ Wrong
-const query = new Query({
-    query: 'SELECT * FROM users WHERE age > :age',  // Won't work
-});
 ```
+
+## Documentation
+
+- **[Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query)** - Raw SQL queries
+- **[Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table)** - Table operations
+- **[Record](https://github.com/IamKirbki/npm-database-handler/wiki/Record)** - Row CRUD operations
+- **[Model](https://github.com/IamKirbki/npm-database-handler/wiki/Model)** - ORM-style models
+- **[Container](https://github.com/IamKirbki/npm-database-handler/wiki/Container)** - Adapter management
+- **[Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide)** - Build custom adapters
 
 ## License
 
 ISC License
-
-## Links
-
-- [Main Repository](https://github.com/iamkirbki/database-handler)
-- [npm Package](https://www.npmjs.com/package/@iamkirbki/database-handler-core)
