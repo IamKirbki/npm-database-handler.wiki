@@ -104,11 +104,11 @@ QueryStatementBuilder.BuildCount('users', {
 ## JOIN Queries
 
 ```typescript
-QueryStatementBuilder.BuildJoin({
-  mainTable: 'users',
-  joinTable: 'posts',
+QueryStatementBuilder.BuildJoin('users', {
+  fromTable: 'posts',
   joinType: 'INNER',
-  on: 'users.id = posts.user_id',
+  on: { user_id: 'id' }
+}, {
   select: 'users.*, posts.title, posts.created_at as post_date',
   where: { 'posts.status': 'published' },
   orderBy: 'posts.created_at DESC'
@@ -120,36 +120,38 @@ QueryStatementBuilder.BuildJoin({
 
 ```typescript
 // INNER JOIN
-QueryStatementBuilder.BuildJoin({
-  mainTable: 'users',
-  joinTable: 'posts',
+QueryStatementBuilder.BuildJoin('users', {
+  fromTable: 'posts',
   joinType: 'INNER',
-  on: 'users.id = posts.user_id'
+  on: { user_id: 'id' }
 });
 
 // LEFT JOIN
-QueryStatementBuilder.BuildJoin({
-  mainTable: 'users',
-  joinTable: 'profiles',
+QueryStatementBuilder.BuildJoin('users', {
+  fromTable: 'profiles',
   joinType: 'LEFT',
-  on: 'users.id = profiles.user_id'
+  on: { user_id: 'id' }
 });
 
 // RIGHT JOIN
-QueryStatementBuilder.BuildJoin({
-  mainTable: 'users',
-  joinTable: 'orders',
+QueryStatementBuilder.BuildJoin('users', {
+  fromTable: 'orders',
   joinType: 'RIGHT',
-  on: 'users.id = orders.user_id'
+  on: { user_id: 'id' }
 });
 
 // FULL JOIN
-QueryStatementBuilder.BuildJoin({
-  mainTable: 'users',
-  joinTable: 'sessions',
+QueryStatementBuilder.BuildJoin('users', {
+  fromTable: 'sessions',
   joinType: 'FULL',
-  on: 'users.id = sessions.user_id'
+  on: { user_id: 'id' }
 });
+
+// Multiple joins
+QueryStatementBuilder.BuildJoin('users', [
+  { fromTable: 'posts', joinType: 'INNER', on: { user_id: 'id' } },
+  { fromTable: 'profiles', joinType: 'LEFT', on: { user_id: 'id' } }
+]);
 ```
 
 ## Helper Methods
