@@ -190,9 +190,11 @@ QueryStatementBuilder.BuildQueryOptions({
 import { Query } from '@kirbkis/database-handler-core';
 import QueryStatementBuilder from '@kirbkis/database-handler-core/helpers/QueryStatementBuilder';
 
+const params = { status: 'active' };
+
 // Build the SQL
 const sql = QueryStatementBuilder.BuildSelect('users', {
-  where: { status: 'active' },
+  where: params,
   orderBy: 'created_at DESC',
   limit: 10
 });
@@ -201,7 +203,7 @@ const sql = QueryStatementBuilder.BuildSelect('users', {
 const query = new Query({
   tableName: 'users',
   query: sql,
-  parameters: { status: 'active' }
+  parameters: params
 });
 
 const users = await query.All<User>();
@@ -257,10 +259,17 @@ users.forEach(user => {
 const sql = QueryStatementBuilder.BuildSelect('orders', {
   where: [
     { column: 'total', operator: '>', value: 100 },
-    { column: 'status', operator: 'IN', value: ['pending', 'processing'] },
+    { column: 'status', operator: '=', value: 'pending' },
     { column: 'created_at', operator: '>=', value: '2026-01-01' }
   ],
   orderBy: 'total DESC',
   limit: 50
+});
+
+// Note: IN operator with arrays is not currently supported
+// Use multiple OR conditions or raw Query instead:
+const inQuery = new Query({
+  tableName: 'orders',
+  query: "SELECT * FROM orders WHERE status IN ('pending', 'processing')"
 });
 ```
