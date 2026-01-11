@@ -74,7 +74,7 @@ await table.Insert({ name: 'Bob', email: 'bob@example.com' });
 const results = await table.Join<User>({
     fromTable: 'posts',
     joinType: 'INNER',
-    on: 'users.id = posts.user_id'
+    on: { user_id: 'id' }
 });
 ```
 

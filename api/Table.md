@@ -90,8 +90,9 @@ Perform JOIN queries with automatic result nesting.
 const results = await usersTable.Join<User>({
   fromTable: "posts",
   joinType: "INNER",
-  on: { user_id: "id" },
-  where: { "posts.status": "published" },
+  on: { user_id: "id" }
+}, {
+  where: { "posts.status": "published" }
 });
 
 // Access joined data
