@@ -678,7 +678,7 @@ describe('MyDatabaseAdapter', () => {
 ```typescript
 // tests/integration.test.ts
 import { describe, it, expect } from 'vitest';
-import Container from '@iamkirbki/database-handler-core';
+import { Container } from '@iamkirbki/database-handler-core';
 import { MyDatabaseAdapter } from '../src';
 
 describe('Integration with Core', () => {
@@ -751,7 +751,7 @@ npm install your-database-library
 ## Usage
 
 \`\`\`typescript
-import Container from '@iamkirbki/database-handler-core';
+import { Container } from '@iamkirbki/database-handler-core';
 import { MyDatabaseAdapter } from '@yourorg/database-handler-mydatabase';
 
 const adapter = new MyDatabaseAdapter();

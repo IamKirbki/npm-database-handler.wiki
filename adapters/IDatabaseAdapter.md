@@ -123,7 +123,7 @@ Close database connection and cleanup resources.
 Register adapter with Container:
 
 ```typescript
-import Container from '@iamkirbki/database-handler-core';
+import { Container } from '@iamkirbki/database-handler-core';
 import { MyDatabaseAdapter } from '@yourorg/database-handler-mydatabase';
 
 const adapter = new MyDatabaseAdapter();

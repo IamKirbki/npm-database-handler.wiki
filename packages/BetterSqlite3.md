@@ -210,11 +210,16 @@ const alice = await usersTable.Record<User>({
 });
 if (alice) {
     alice.values.name = 'Alice Smith';
-    await alice.Update();
+    await alice.Update(
+        { name: alice.values.name },
+        { id: alice.values.id }
+    );
 }
 
 // Delete
-await alice.Delete();
+if (alice) {
+    await alice.Delete({ id: alice.values.id });
+}
 ```
 
 ## Performance Tips

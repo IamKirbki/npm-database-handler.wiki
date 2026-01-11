@@ -80,7 +80,7 @@ await user.Update(
 
 ### Delete()
 
-Delete the record from the database.
+Delete the record from the database. Automatically performs soft delete if `deleted_at` column exists.
 
 **Signature:** `async Delete(primaryKey: object): Promise<void>`
 
@@ -130,7 +130,10 @@ await post.Insert();
 // created_at and updated_at automatically set
 
 post.values.title = 'Hello TypeScript';
-await post.Update();
+await post.Update(
+  { title: post.values.title },
+  { id: post.values.id }
+);
 // updated_at automatically updated
 ```
 
@@ -141,8 +144,9 @@ Use `deleted_at` column for soft deletion:
 ```typescript
 const user = await usersTable.Record<User>({ where: { id: 1 } });
 
-await user.Delete(true);  // Sets deleted_at to current timestamp
-// User still exists in database but marked as deleted
+// Soft delete happens automatically if deleted_at column exists
+await user.Delete({ id: user.values.id });
+// User still exists in database but deleted_at is set to current timestamp
 ```
 
 ## Examples

@@ -284,11 +284,16 @@ const alice = await usersTable.Record<User>({
 if (alice) {
     alice.values.name = 'Alice Smith';
     alice.values.preferences = { theme: 'light' };
-    await alice.Update();
+    await alice.Update(
+        { name: alice.values.name, preferences: alice.values.preferences },
+        { id: alice.values.id }
+    );
 }
 
 // Delete
-await alice.Delete();
+if (alice) {
+    await alice.Delete({ id: alice.values.id });
+}
 ```
 
 ### Transactions

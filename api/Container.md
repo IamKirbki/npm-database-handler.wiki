@@ -202,7 +202,7 @@ const query = new Query({
 ### Testing with Mock Adapters
 
 ```typescript
-import Container from '@iamkirbki/database-handler-core';
+import { Container } from '@iamkirbki/database-handler-core';
 
 class MockAdapter implements IDatabaseAdapter {
     async query() { return []; }
@@ -263,7 +263,7 @@ Register adapters during application startup:
 
 ```typescript
 // app.ts
-import Container from '@iamkirbki/database-handler-core';
+import { Container } from '@iamkirbki/database-handler-core';
 
 async function initializeDatabase() {
     const container = Container.getInstance();
