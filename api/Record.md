@@ -1,14 +1,11 @@
 # Record
 
-## Introduction
-
-Represents a single database row with methods for CRUD operations and serialization.
+Represents a single database row with CRUD operations.
 
 ```typescript
 const user = new Record<User>('users', {
   name: 'Alice',
-  email: 'alice@example.com',
-  age: 28
+  email: 'alice@example.com'
 });
 
 await user.Insert();
@@ -17,8 +14,8 @@ await user.Insert();
 ## Creating Records
 
 ```typescript
-// For insertion
-const newUser = new Record<User>('users', {
+// Basic record
+const user = new Record<User>('users', {
   name: 'Bob',
   email: 'bob@example.com'
 });
@@ -30,13 +27,7 @@ const event = new Record('events', {
 }, 'analytics');
 ```
 
-### Constructor Parameters
-
-| Parameter | Type | Description |
-|-----------|------|-------------|
-| `table` | string | Table name |
-| `values` | object | Column values |
-| `adapter` | string | Named adapter (optional) |
+**Constructor:** `new Record(table, values, adapter?)`
 
 ## Accessing Values
 
@@ -45,13 +36,16 @@ const user = await usersTable.Record<User>({ where: { id: 1 } });
 
 console.log(user.values.name);    // 'Alice'
 console.log(user.values.email);   // 'alice@example.com'
+
+// Modify values
+user.values.name = 'Alice Smith';
 ```
 
 ## Methods
 
 ### Insert()
 
-Insert the record into the database and update with auto-generated values.
+Inserts the record and updates with auto-generated values (like IDs).
 
 ```typescript
 const user = new Record<User>('users', {
@@ -60,18 +54,14 @@ const user = new Record<User>('users', {
 });
 
 await user.Insert();
-// user.values now includes: { id: 1, name: 'Alice', email: 'alice@example.com' }
+console.log(user.values.id); // Auto-generated ID
 ```
 
 ### Update()
 
-Update the record in the database with new values and primary key.
-
-**Signature:** `async Update(newValues: Partial<T>, primaryKey: object): Promise<this>`
+Updates the record in the database.
 
 ```typescript
-const user = await usersTable.Record<User>({ where: { id: 1 } });
-
 await user.Update(
   { name: 'Alice Smith', email: 'alice.smith@example.com' },
   { id: user.values.id }
@@ -80,45 +70,25 @@ await user.Update(
 
 ### Delete()
 
-Delete the record from the database. Automatically performs soft delete if `deleted_at` column exists.
-
-**Signature:** `async Delete(primaryKey: object): Promise<void>`
+Deletes the record. Automatically performs soft delete if `deleted_at` column exists.
 
 ```typescript
-const user = await usersTable.Record<User>({ where: { id: 1 } });
-
-// Soft delete if deleted_at column exists, otherwise hard delete
 await user.Delete({ id: user.values.id });
 ```
 
 ### toJSON()
 
-Convert the record to a plain JavaScript object.
+Converts to plain JavaScript object.
 
 ```typescript
-const user = await usersTable.Record<User>({ where: { id: 1 } });
-const jsonData = user.toJSON();
+const data = user.toJSON();
 // Returns: { id: 1, name: 'Alice', email: 'alice@example.com' }
-
-// Use in API responses
-return Response.json(user.toJSON());
 ```
 
-### toString()
+## Automatic Features
 
-Convert the record to a JSON string.
-
-```typescript
-const user = await usersTable.Record<User>({ where: { id: 1 } });
-const str = user.toString();
-// Returns: '{"id":1,"name":"Alice","email":"alice@example.com"}'
-```
-
-## Automatic Timestamps
-
-### created_at & updated_at
-
-Automatically managed if columns exist:
+**Timestamps:**
+If `created_at` and `updated_at` columns exist, they're managed automatically.
 
 ```typescript
 const post = new Record<Post>('posts', {
@@ -129,45 +99,23 @@ const post = new Record<Post>('posts', {
 await post.Insert();
 // created_at and updated_at automatically set
 
-post.values.title = 'Hello TypeScript';
-await post.Update(
-  { title: post.values.title },
-  { id: post.values.id }
-);
+await post.Update({ title: 'Updated Title' }, { id: post.values.id });
 // updated_at automatically updated
 ```
 
-### Soft Deletes
+**Soft Deletes:**
+If `deleted_at` column exists, Delete() performs soft delete automatically.
 
-Use `deleted_at` column for soft deletion:
+```typescript
+await user.Delete({ id: user.values.id });
+// Sets deleted_at to current timestamp instead of removing the row
+```
 
+## Common Patterns
+
+**Fetch and modify:**
 ```typescript
 const user = await usersTable.Record<User>({ where: { id: 1 } });
-
-// Soft delete happens automatically if deleted_at column exists
-await user.Delete({ id: user.values.id });
-// User still exists in database but deleted_at is set to current timestamp
-```
-
-## Examples
-
-### Create and Insert
-
-```typescript
-const product = new Record<Product>('products', {
-  name: 'Laptop',
-  price: 999.99,
-  stock: 50
-});
-
-await product.Insert();
-console.log(product.values.id);  // Auto-generated ID
-```
-
-### Fetch, Modify, Update
-
-```typescript
-const user = await usersTable.Record<User>({ where: { email: 'alice@example.com' } });
 
 if (user) {
   await user.Update(
@@ -177,35 +125,22 @@ if (user) {
 }
 ```
 
-### Conditional Delete
-
+**API responses:**
 ```typescript
-const post = await postsTable.Record<Post>({ where: { id: postId } });
-
-if (post && post.values.status === 'draft') {
-  await post.Delete({ id: post.values.id });
-}
-```
-
-### API Response
-
-```typescript
-// Express route
-app.get('/api/users/:id', async (req, res) => {
+app.get('/users/:id', async (req, res) => {
   const user = await usersTable.Record<User>({
     where: { id: req.params.id }
   });
   
   if (!user) {
-    return res.status(404).json({ error: 'User not found' });
+    return res.status(404).json({ error: 'Not found' });
   }
   
   res.json(user.toJSON());
 });
 ```
 
-### Bulk Operations
-
+**Bulk updates:**
 ```typescript
 const users = await usersTable.Records<User>({
   where: { status: 'pending' }
@@ -216,23 +151,5 @@ for (const user of users) {
     { status: 'active', activated_at: new Date() },
     { id: user.values.id }
   );
-}
-```
-
-### Working with Relationships
-
-```typescript
-const post = await postsTable.Record<Post>({ where: { id: 1 } });
-
-if (post) {
-  // Get author
-  const author = await usersTable.Record<User>({
-    where: { id: post.values.user_id }
-  });
-  
-  // Get comments
-  const comments = await commentsTable.Records<Comment>({
-    where: { post_id: post.values.id }
-  });
 }
 ```
