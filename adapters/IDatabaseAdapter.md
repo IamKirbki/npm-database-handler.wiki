@@ -136,7 +136,7 @@ Container.getInstance().registerAdapter('default', adapter, true);
 
 ## Creating Custom Adapters
 
-See **[Custom Adapter Guide](CustomAdapterGuide.md)** for complete implementation details.
+See **[Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide)** for complete implementation details.
 
 **Quick reference:**
 - Convert `@paramName` to your database's parameter format (`?`, `$1`, etc.)
@@ -148,8 +148,8 @@ See **[Custom Adapter Guide](CustomAdapterGuide.md)** for complete implementatio
 
 ## See Also
 
-- [Custom Adapter Guide](CustomAdapterGuide.md) - Full implementation guide
-- [IStatementAdapter](IStatementAdapter.md) - Statement execution interface
-- [ISchemaBuilder](ISchemaBuilder.md) - Schema operations interface
-- [PostgreSQL Adapter](../packages/Postgres.md) - Reference implementation
-- [SQLite Adapter](../packages/BetterSqlite3.md) - Reference implementation
+- [Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide) - Full implementation guide
+- [IStatementAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IStatementAdapter) - Statement execution interface
+- [ISchemaBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/ISchemaBuilder) - Schema operations interface
+- [PostgreSQL Adapter](https://github.com/IamKirbki/npm-database-handler/wiki/Postgres) - Reference implementation
+- [SQLite Adapter](https://github.com/IamKirbki/npm-database-handler/wiki/BetterSqlite3) - Reference implementation

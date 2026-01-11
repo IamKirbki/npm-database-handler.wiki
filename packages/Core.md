@@ -96,27 +96,27 @@ const results = await query.All<User>();
 
 ### Detailed Guides
 
-- **[Query](../api/Query.md)** - Raw SQL queries with parameter binding
-- **[Table](../api/Table.md)** - High-level table operations
-- **[Record](../api/Record.md)** - Single row CRUD operations
-- **[Model](../api/Model.md)** - ORM-style models with relationships
-- **[QueryStatementBuilder](../api/QueryStatementBuilder.md)** - Programmatic SQL building
-- **[SchemaTableBuilder](../api/SchemaTableBuilder.md)** - Table schema definitions
+- **[Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query)** - Raw SQL queries with parameter binding
+- **[Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table)** - High-level table operations
+- **[Record](https://github.com/IamKirbki/npm-database-handler/wiki/Record)** - Single row CRUD operations
+- **[Model](https://github.com/IamKirbki/npm-database-handler/wiki/Model)** - ORM-style models with relationships
+- **[QueryStatementBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/QueryStatementBuilder)** - Programmatic SQL building
+- **[SchemaTableBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/SchemaTableBuilder)** - Table schema definitions
 
 ### Runtime & Container
 
-- **[Container](../api/Container.md)** - Singleton for managing database adapters
-- **[Repository](../api/Repository.md)** - Internal data access layer for Models
+- **[Container](https://github.com/IamKirbki/npm-database-handler/wiki/Container)** - Singleton for managing database adapters
+- **[Repository](https://github.com/IamKirbki/npm-database-handler/wiki/Repository)** - Internal data access layer for Models
 
 ### Custom Adapters
 
-- **[Custom Adapter Guide](../adapters/CustomAdapterGuide.md)** - Build your own database adapter
+- **[Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide)** - Build your own database adapter
 
 ---
 
 ## API Reference
 
-### [Container](../api/Container.md)
+### [Container](https://github.com/IamKirbki/npm-database-handler/wiki/Container)
 
 Singleton for managing database adapters:
 
@@ -138,7 +138,7 @@ const namedAdapter = container.getAdapter('analytics');
 
 
 
-#### [Table](../api/Table.md)
+#### [Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table)
 
 High-level interface for table operations:
 
@@ -182,7 +182,7 @@ await record.Delete({ id: 1 });  // Soft delete if deleted_at column exists, oth
 
 
 
-#### [Query](../api/Query.md)
+#### [Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query)
 
 Raw SQL query execution:
 
@@ -208,7 +208,7 @@ const count = await query.Count();
 
 
 
-#### [QueryStatementBuilder](../api/QueryStatementBuilder.md)
+#### [QueryStatementBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/QueryStatementBuilder)
 
 Build SQL programmatically:
 
@@ -244,9 +244,9 @@ const deleteSql = QueryStatementBuilder.BuildDelete('users', {
 
 ## Interfaces
 
-See [Interfaces Documentation](src/interfaces/README.md) for complete guide.
+See [Interfaces Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/Adapters) for complete guide.
 
-### [IDatabaseAdapter](../adapters/IDatabaseAdapter.md)
+### [IDatabaseAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter)
 
 Core interface that all database adapters must implement:
 
@@ -303,7 +303,7 @@ const events = await table.Records<Event>();
 
 ### Custom Models
 
-Extend the Model class (see [Model](../api/Model.md)):
+Extend the Model class (see [Model](https://github.com/IamKirbki/npm-database-handler/wiki/Model)):
 
 ```typescript
 import { Model } from '@iamkirbki/database-handler-core';

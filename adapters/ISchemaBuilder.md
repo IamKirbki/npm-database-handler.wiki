@@ -181,6 +181,6 @@ export default class MySchemaBuilder extends AbstractSchemaBuilder {
 
 ## See Also
 
-- [Custom Adapter Guide](CustomAdapterGuide.md) - Full implementation guide
-- [IDatabaseAdapter](IDatabaseAdapter.md) - Database adapter interface
-- [SchemaTableBuilder](../api/SchemaTableBuilder.md) - Column definition API
+- [Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide) - Full implementation guide
+- [IDatabaseAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter) - Database adapter interface
+- [SchemaTableBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/SchemaTableBuilder) - Column definition API

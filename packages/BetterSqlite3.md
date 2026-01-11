@@ -240,11 +240,11 @@ const db = new BetterSqlite3Adapter(sqlite);
 
 ## Documentation
 
-- [Core Documentation](../core/README.md)
-- [Query Guide](../core/src/base/Wiki/Query.md)
-- [Table Guide](../core/src/base/Wiki/Table.md)
-- [Record Guide](../core/src/base/Wiki/Record.md)
-- [Schema Builder](../core/src/abstract/Wiki/SchemaTableBuilder.md)
+- [Core Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/Core)
+- [Query Guide](https://github.com/IamKirbki/npm-database-handler/wiki/Query)
+- [Table Guide](https://github.com/IamKirbki/npm-database-handler/wiki/Table)
+- [Record Guide](https://github.com/IamKirbki/npm-database-handler/wiki/Record)
+- [Schema Builder](https://github.com/IamKirbki/npm-database-handler/wiki/SchemaTableBuilder)
 
 ## License
 

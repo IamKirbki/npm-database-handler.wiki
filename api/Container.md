@@ -303,6 +303,6 @@ process.on('SIGTERM', async () => {
 
 ## See Also
 
-- [Repository](Repository.md) - Repository pattern for model data access
-- [IDatabaseAdapter](../adapters/IDatabaseAdapter.md) - Adapter interface
-- [Table](Table.md) - High-level table operations
+- [Repository](https://github.com/IamKirbki/npm-database-handler/wiki/Repository) - Repository pattern for model data access
+- [IDatabaseAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter) - Adapter interface
+- [Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table) - High-level table operations

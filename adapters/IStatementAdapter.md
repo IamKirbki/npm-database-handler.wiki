@@ -403,6 +403,6 @@ describe('MyDatabaseStatement', () => {
 
 ## See Also
 
-- [Custom Adapter Guide](CustomAdapterGuide.md) - Full implementation guide
-- [IDatabaseAdapter](IDatabaseAdapter.md) - Database adapter interface
-- [Query](../api/Query.md) - Using prepared statements
+- [Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide) - Full implementation guide
+- [IDatabaseAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter) - Database adapter interface
+- [Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query) - Using prepared statements

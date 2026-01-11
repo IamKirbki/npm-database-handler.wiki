@@ -4,16 +4,16 @@ Documentation for creating custom database adapters.
 
 ## Getting Started
 
-- [Custom Adapter Guide](CustomAdapterGuide.md) - Complete step-by-step implementation guide
+- [Custom Adapter Guide](https://github.com/IamKirbki/npm-database-handler/wiki/CustomAdapterGuide) - Complete step-by-step implementation guide
 
 ## Interface Documentation
 
-- [IDatabaseAdapter](IDatabaseAdapter.md) - Main adapter interface for connection and query execution
-- [IStatementAdapter](IStatementAdapter.md) - Statement execution interface with parameter binding
-- [ISchemaBuilder](ISchemaBuilder.md) - Schema operations interface for DDL operations
+- [IDatabaseAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter) - Main adapter interface for connection and query execution
+- [IStatementAdapter](https://github.com/IamKirbki/npm-database-handler/wiki/IStatementAdapter) - Statement execution interface with parameter binding
+- [ISchemaBuilder](https://github.com/IamKirbki/npm-database-handler/wiki/ISchemaBuilder) - Schema operations interface for DDL operations
 
 ## Reference Implementations
 
 See the existing adapters for examples:
-- [PostgreSQL Adapter](../packages/Postgres.md)
-- [BetterSQLite3 Adapter](../packages/BetterSqlite3.md)
+- [PostgreSQL Adapter](https://github.com/IamKirbki/npm-database-handler/wiki/Postgres)
+- [BetterSQLite3 Adapter](https://github.com/IamKirbki/npm-database-handler/wiki/BetterSqlite3)

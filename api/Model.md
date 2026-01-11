@@ -553,7 +553,7 @@ try {
 
 ## See Also
 
-- [Table](Table.md) - High-level table operations
-- [Record](Record.md) - Single row operations
-- [Query](Query.md) - Raw SQL queries
-- [Repository](Repository.md) - Internal repository pattern
+- [Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table) - High-level table operations
+- [Record](https://github.com/IamKirbki/npm-database-handler/wiki/Record) - Single row operations
+- [Query](https://github.com/IamKirbki/npm-database-handler/wiki/Query) - Raw SQL queries
+- [Repository](https://github.com/IamKirbki/npm-database-handler/wiki/Repository) - Internal repository pattern

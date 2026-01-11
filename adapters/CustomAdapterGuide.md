@@ -796,10 +796,10 @@ Study these official adapters:
 
 ## Additional Resources
 
-- [IDatabaseAdapter Documentation](IDatabaseAdapter.md)
-- [IStatementAdapter Documentation](IStatementAdapter.md)
-- [ISchemaBuilder Documentation](ISchemaBuilder.md)
-- [Core Package Documentation](../../README.md)
+- [IDatabaseAdapter Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/IDatabaseAdapter)
+- [IStatementAdapter Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/IStatementAdapter)
+- [ISchemaBuilder Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/ISchemaBuilder)
+- [Core Package Documentation](https://github.com/IamKirbki/npm-database-handler/wiki/Core)
 - [Main Repository](https://github.com/iamkirbki/database-handler)
 
 ---

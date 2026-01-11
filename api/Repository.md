@@ -471,7 +471,7 @@ const users = await User
 
 ## See Also
 
-- [Model](Model.md) - Abstract Model class documentation
-- [Table](Table.md) - Underlying Table operations
-- [Record](Record.md) - Single record operations
-- [Container](Container.md) - Adapter management
+- [Model](https://github.com/IamKirbki/npm-database-handler/wiki/Model) - Abstract Model class documentation
+- [Table](https://github.com/IamKirbki/npm-database-handler/wiki/Table) - Underlying Table operations
+- [Record](https://github.com/IamKirbki/npm-database-handler/wiki/Record) - Single record operations
+- [Container](https://github.com/IamKirbki/npm-database-handler/wiki/Container) - Adapter management
