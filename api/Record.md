@@ -37,8 +37,7 @@ const user = await usersTable.Record<User>({ where: { id: 1 } });
 console.log(user.values.name);    // 'Alice'
 console.log(user.values.email);   // 'alice@example.com'
 
-// Modify values
-user.values.name = 'Alice Smith';
+// Read-only access - use Update() to persist changes
 ```
 
 ## Methods

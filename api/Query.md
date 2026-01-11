@@ -100,3 +100,19 @@ new Query({
   adapterName: 'analytics'
 });
 ```
+
+**Advanced: Using QueryParameters array format:**
+```typescript
+// This format is used internally by Table methods and QueryStatementBuilder
+// Useful when you need explicit operators beyond simple equality checks
+new Query({ 
+  tableName: 'users',
+  query: 'SELECT * FROM users WHERE age > @age AND name LIKE @name',
+  parameters: [
+    { column: 'age', operator: '>', value: 18 },
+    { column: 'name', operator: 'LIKE', value: '%John%' }
+  ]
+});
+
+// Supported operators: '=', '!=', '<', '<=', '>', '>=', 'LIKE', 'IN', 'NOT IN'
+```

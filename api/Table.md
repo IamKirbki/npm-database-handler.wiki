@@ -3,11 +3,11 @@
 High-level interface for database table operations without writing SQL.
 
 ```typescript
-const usersTable = new Table('users');
-const users = await usersTable.Records<User>({ 
-  where: { status: 'active' },
-  orderBy: 'created_at DESC',
-  limit: 10
+const usersTable = new Table("users");
+const users = await usersTable.Records<User>({
+  where: { status: "active" },
+  orderBy: "created_at DESC",
+  limit: 10,
 });
 ```
 
@@ -15,10 +15,10 @@ const users = await usersTable.Records<User>({
 
 ```typescript
 // Create table instance
-const usersTable = new Table('users');
+const usersTable = new Table("users");
 
 // With named adapter
-const analyticsTable = new Table('events', 'analytics');
+const analyticsTable = new Table("events", "analytics");
 ```
 
 ## Fetching Records
@@ -33,17 +33,17 @@ const users = await usersTable.Records<User>();
 
 // With filters
 const activeUsers = await usersTable.Records<User>({
-  where: { status: 'active' },
-  orderBy: 'created_at DESC',
-  limit: 10
+  where: { status: "active" },
+  orderBy: "created_at DESC",
+  limit: 10,
 });
 
 // Complex conditions
 const filtered = await usersTable.Records<User>({
   where: [
-    { column: 'age', operator: '>', value: 18 },
-    { column: 'status', operator: '=', value: 'active' }
-  ]
+    { column: "age", operator: ">", value: 18 },
+    { column: "status", operator: "=", value: "active" },
+  ],
 });
 ```
 
@@ -61,7 +61,9 @@ Count records matching criteria.
 
 ```typescript
 const total = await usersTable.RecordsCount();
-const activeCount = await usersTable.RecordsCount({ where: { status: 'active' } });
+const activeCount = await usersTable.RecordsCount({
+  where: { status: "active" },
+});
 ```
 
 ## Inserting Data
@@ -69,14 +71,14 @@ const activeCount = await usersTable.RecordsCount({ where: { status: 'active' } 
 ```typescript
 // Single record
 await usersTable.Insert({
-  name: 'Alice',
-  email: 'alice@example.com'
+  name: "Alice",
+  email: "alice@example.com",
 });
 
 // Multiple records
 await usersTable.Insert([
-  { name: 'Bob', email: 'bob@example.com' },
-  { name: 'Charlie', email: 'charlie@example.com' }
+  { name: "Bob", email: "bob@example.com" },
+  { name: "Charlie", email: "charlie@example.com" },
 ]);
 ```
 
@@ -86,16 +88,16 @@ Perform JOIN queries with automatic result nesting.
 
 ```typescript
 const results = await usersTable.Join<User>({
-  fromTable: 'posts',
-  joinType: 'INNER',
-  on: 'users.id = posts.user_id',
-  where: { 'posts.status': 'published' }
+  fromTable: "posts",
+  joinType: "INNER",
+  on: { user_id: "id" },
+  where: { "posts.status": "published" },
 });
 
 // Access joined data
-results.forEach(record => {
-  console.log(record.values.name);   // User name
-  console.log(record.values.posts);  // Nested posts data
+results.forEach((record) => {
+  console.log(record.values.name); // User name
+  console.log(record.values.posts); // Nested posts data
 });
 ```
 
@@ -104,27 +106,28 @@ results.forEach(record => {
 ## Common Patterns
 
 **Pagination:**
+
 ```typescript
 const pageSize = 20;
 const page = 2;
 
 const users = await usersTable.Records<User>({
   limit: pageSize,
-  offset: (page - 1) * pageSize
+  offset: (page - 1) * pageSize,
 });
 ```
 
 **Search:**
+
 ```typescript
 const results = await usersTable.Records<User>({
-  where: [
-    { column: 'name', operator: 'LIKE', value: '%John%' }
-  ],
-  orderBy: 'name ASC'
+  where: [{ column: "name", operator: "LIKE", value: "%John%" }],
+  orderBy: "name ASC",
 });
 ```
 
 **Drop table:**
+
 ```typescript
 await usersTable.Drop();
 ```

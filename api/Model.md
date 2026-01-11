@@ -11,7 +11,7 @@ class User extends Model<UserData> {
     protected configuration = {
         table: 'users',
         primaryKey: 'id',
-        customAdapter: 'main' // <-- Name of adapter to use (not optional if no default adapter)
+        customAdapter: 'main'
     };
 }
 
@@ -37,7 +37,8 @@ class User extends Model<UserData> {
         primaryKey: 'id',
         timestamps: true,
         createdAtColumn: 'created_at',
-        updatedAtColumn: 'updated_at'
+        updatedAtColumn: 'updated_at',
+        deletedAtColumn: 'deleted_at'
     };
     
     // Custom methods
@@ -355,7 +356,7 @@ class Post extends Model<PostData> {
 
 ### ManyToMany()
 
-Many-to-many relationship through pivot table.
+Many-to-many relationship through pivot table. (not implemented yet)
 
 ```typescript
 class User extends Model<UserData> {
@@ -422,6 +423,11 @@ Convert model to JSON object.
 const user = await User.find(1).first();
 const json = user.toJSON();
 console.log(json); // { id: 1, name: "Alice", email: "alice@example.com" }
+```
+
+```typescript
+const user = await User.find(1).first();
+res.json(user); // Automatically calls toJSON()
 ```
 
 ### toObject()
