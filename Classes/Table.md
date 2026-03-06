@@ -5,24 +5,25 @@ The `Table` class provides a high-level interface for common database table oper
 ## Constructor
 
 ```typescript
-const table = new Table(tableName: string, customAdapter?: string);
+const table = new Table({ name: string, adapter?: string });
 ```
 
 **Parameters:**
 | Parameter | Type | Description | Optional? |
 |-----------|------|-------------|-----------|
-| `tableName` | `string` | The name of the database table | No |
-| `customAdapter` | `string` | The name of the database adapter to use (uses default if not specified) | Yes |
+| `name` | `string` | The name of the database table | No |
+| `adapter` | `string` | The name of the database adapter to use (uses default if not specified) | Yes |
 
 **Example:**
+
 ```typescript
 import { Table } from '@kirbkis/database-handler-core';
 
 // Using default adapter
-const usersTable = new Table('users');
+const usersTable = new Table({ name: 'users' });
 
 // Using a specific adapter
-const postsTable = new Table('posts', 'secondary');
+const postsTable = new Table({ name: 'posts', adapter: 'secondary' });
 ```
 
 ---
@@ -33,13 +34,19 @@ const postsTable = new Table('posts', 'secondary');
 
 Returns raw column information from the database schema.
 
+**Parameters:**
+| Parameter | Type | Description | Optional? |
+|-----------|------|-------------|-----------|
+| `tableName` | `string` | Override the table name to query (defaults to the table's own name) | Yes |
+
 **Returns:** `Promise<TableColumnInfo[]>`
 
 **Example:**
+
 ```typescript
 const columns = await usersTable.TableColumnInformation();
 console.log(columns);
-// Output: [{ name: 'id', type: 'INTEGER', notnull: 1, pk: 1, dflt_value: null }, ...]
+// Output: [{ cid: 0, name: 'id', type: 'INTEGER', notnull: 1, pk: 1, dflt_value: null }, ...]
 ```
 
 ---
@@ -51,16 +58,17 @@ Returns formatted, human-readable column information.
 **Returns:** `Promise<ReadableTableColumnInfo[]>`
 
 **Example:**
+
 ```typescript
 const columns = await usersTable.ReadableTableColumnInformation();
 console.log(columns);
 // Output: [
-//   { 
-//     name: 'id', 
-//     type: 'INTEGER', 
-//     nullable: false, 
-//     isPrimaryKey: true, 
-//     defaultValue: null 
+//   {
+//     name: 'id',
+//     type: 'INTEGER',
+//     nullable: false,
+//     isPrimaryKey: true,
+//     defaultValue: null
 //   },
 //   ...
 // ]
@@ -68,83 +76,112 @@ console.log(columns);
 
 ---
 
-### Records()
+### exists()
 
-Fetches multiple records from the table with optional filtering, ordering, and pagination.
+Checks whether the table exists in the database.
+
+**Returns:** `Promise<boolean>`
+
+**Example:**
+
+```typescript
+const tableExists = await usersTable.exists();
+if (!tableExists) {
+  console.log('Table does not exist yet.');
+}
+```
+
+---
+
+### FetchRecords()
+
+Fetches multiple records from the table using the `QueryLayers` query structure.
 
 **Parameters:**
 | Parameter | Type | Description | Optional? |
 |-----------|------|-------------|-----------|
-| `options` | `DefaultQueryOptions & QueryOptions` | Query configuration object | Yes |
+| `queryLayers` | `QueryLayers` | Structured query configuration object | No |
 
-**Query Options:**
-| Option | Type | Description |
-|--------|------|-------------|
-| `select` | `string` | Columns to select (default: all columns) |
-| `where` | `DefaultQueryOptions & QueryOptions` | Filter conditions |
-| `orderBy` | `string` | Columns to order by |
-| `limit` | `number` | Maximum number of records to return |
-| `offset` | `number` | Number of records to skip |
+**QueryLayers Structure:**
+
+```typescript
+type QueryLayers = {
+  base: BaseQueryOptions; // FROM, JOIN, WHERE, ORDER BY, expressions, SELECT
+  pretty?: PrettyQueryOptions; // HAVING, GROUP BY, additional WHERE/SELECT
+  final?: FinalQueryOptions; // LIMIT, OFFSET, ORDER BY overrides
+};
+```
 
 **Returns:** `Promise<Record<Type>[]>`
 
 **Examples:**
 
 **Fetch all records:**
+
 ```typescript
-const allUsers = await usersTable.Records();
+const allUsers = await usersTable.FetchRecords({ base: { from: 'users' } });
 ```
 
 **Fetch with filtering:**
+
 ```typescript
-const adults = await usersTable.Records({
-    where: { age: 18 }
+const adults = await usersTable.FetchRecords({
+  base: {
+    from: 'users',
+    where: [{ column: 'age', operator: '>=', value: 18 }],
+  },
 });
 ```
 
-**Fetch with multiple conditions:**
+**Fetch with ordering and pagination:**
+
 ```typescript
-const results = await usersTable.Records({
-    select: 'id, name, email',
-    where: { status: 'active', role: 'admin' },
-    orderBy: 'name, created_at',
+const results = await usersTable.FetchRecords({
+  base: {
+    from: 'users',
+    select: ['id', 'name', 'email'],
+    where: [
+      { column: 'status', operator: '=', value: 'active' },
+      { column: 'role', operator: '=', value: 'admin' },
+    ],
+    orderBy: [{ column: 'name', direction: 'ASC' }],
+  },
+  final: {
     limit: 10,
-    offset: 20
+    offset: 20,
+  },
 });
 ```
 
 ---
 
-### Record()
+### FetchSingleRecord()
 
-Fetches a single record from the table. Internally calls `Records()` with a `limit: 1`.
+Fetches a single record from the table. Internally calls `FetchRecords()` with `limit: 1`.
 
 **Parameters:**
 | Parameter | Type | Description | Optional? |
 |-----------|------|-------------|-----------|
-| `options` | `DefaultQueryOptions & QueryOptions` | Query configuration object | Yes |
+| `queryLayers` | `QueryLayers` | Structured query configuration object | No |
 
 **Returns:** `Promise<Record<Type> | undefined>`
 
 **Examples:**
 
 **Fetch first record:**
+
 ```typescript
-const user = await usersTable.Record();
+const user = await usersTable.FetchSingleRecord({ base: { from: 'users' } });
 ```
 
 **Fetch with filtering:**
-```typescript
-const admin = await usersTable.Record({
-    where: { email: 'admin@example.com' }
-});
-```
 
-**Fetch specific columns:**
 ```typescript
-const user = await usersTable.Record({
-    select: 'id, name',
-    where: { id: 1 }
+const admin = await usersTable.FetchSingleRecord({
+  base: {
+    from: 'users',
+    where: [{ column: 'email', operator: '=', value: 'admin@example.com' }],
+  },
 });
 ```
 
@@ -157,6 +194,7 @@ Returns the total count of records in the table.
 **Returns:** `Promise<number>`
 
 **Example:**
+
 ```typescript
 const totalUsers = await usersTable.RecordsCount();
 console.log(`Total users: ${totalUsers}`);
@@ -164,7 +202,7 @@ console.log(`Total users: ${totalUsers}`);
 
 ---
 
-### Insert()
+### CreateRecord()
 
 Inserts a new record into the table.
 
@@ -176,48 +214,60 @@ Inserts a new record into the table.
 **Returns:** `Promise<Record<Type> | undefined>`
 
 **Example:**
+
 ```typescript
-const newUser = await usersTable.Insert({
-    name: 'John Doe',
-    email: 'john@example.com',
-    age: 30
+const newUser = await usersTable.CreateRecord({
+  name: 'John Doe',
+  email: 'john@example.com',
+  age: 30,
 });
 
-console.log('Inserted user:', newUser.values);
+console.log('Inserted user:', newUser?.values);
 ```
 
 ---
 
-### Join()
+### FetchJoined()
 
-Performs JOIN operations with other tables. The results automatically split joined data into separate objects for each table.
+Performs JOIN operations with other tables. The results automatically split joined data into separate nested objects for each joined table.
 
 **Parameters:**
 | Parameter | Type | Description | Optional? |
 |-----------|------|-------------|-----------|
-| `Joins` | `Join \| Join[]` | Join configuration(s) | No |
-| `options` | `DefaultQueryOptions & QueryOptions` | Query configuration object | Yes |
+| `queryLayers` | `QueryLayers` | Query configuration with `base.joins` defined | No |
 
-**Join Configuration:**
+**Join Configuration (`Join` type):**
 | Property | Type | Description |
 |----------|------|-------------|
 | `fromTable` | `string` | The table to join |
-| `type` | `'INNER' \| 'LEFT' \| 'RIGHT'` | Type of join |
-| `on` | `object` | Join conditions |
+| `baseTable` | `string` | The base (left-hand) table |
+| `joinType` | `'INNER' \| 'LEFT' \| 'RIGHT' \| 'FULL'` | Type of join |
+| `on` | `QueryIsEqualParameter \| QueryIsEqualParameter[]` | Join conditions |
+| `where` | `QueryIsEqualParameter \| QueryIsEqualParameter[]` | Optional additional WHERE on the join | Yes |
+| `name` | `string` | Optional alias for the join | Yes |
 
 **Returns:** `Promise<Record<Type>[]>`
 
 **Examples:**
 
 **Simple JOIN:**
+
 ```typescript
-const usersWithPosts = await usersTable.Join({
-    fromTable: 'posts',
-    type: 'LEFT',
-    on: { 'user_id': 'id' }
+const usersWithPosts = await usersTable.FetchJoined({
+  base: {
+    from: 'users',
+    joins: [
+      {
+        fromTable: 'posts',
+        baseTable: 'users',
+        joinType: 'LEFT',
+        on: { user_id: 'id' },
+      },
+    ],
+  },
 });
 
-// Result structure:
+// Result structure - joined table data is nested under the joined table's name:
 // [
 //   {
 //     id: 1,
@@ -229,26 +279,31 @@ const usersWithPosts = await usersTable.Join({
 ```
 
 **Multiple JOINs with filtering:**
+
 ```typescript
-const results = await usersTable.Join(
-    [
-        {
-            fromTable: 'posts',
-            type: 'LEFT',
-            on: { 'user_id': 'id' }
-        },
-        {
-            fromTable: 'comments',
-            type: 'LEFT',
-            on: { 'post_id': 'id' }
-        }
+const results = await usersTable.FetchJoined({
+  base: {
+    from: 'users',
+    joins: [
+      {
+        fromTable: 'posts',
+        baseTable: 'users',
+        joinType: 'LEFT',
+        on: { user_id: 'id' },
+      },
+      {
+        fromTable: 'comments',
+        baseTable: 'posts',
+        joinType: 'LEFT',
+        on: { post_id: 'id' },
+      },
     ],
-    {
-        where: { 'users.status': 'active' },
-        orderBy: 'users.created_at',
-        limit: 50
-    }
-);
+    where: [{ column: 'users.status', operator: '=', value: 'active' }],
+  },
+  final: {
+    limit: 50,
+  },
+});
 ```
 
 ---
@@ -260,10 +315,47 @@ Drops the table from the database. **Use with caution** - this permanently delet
 **Returns:** `Promise<void>`
 
 **Example:**
+
 ```typescript
 await usersTable.Drop();
 console.log('Table dropped successfully');
 ```
+
+---
+
+### toSql()
+
+Returns the SQL string that would be executed for a given `QueryLayers` configuration, without actually running the query.
+
+**Parameters:**
+| Parameter | Type | Description | Optional? |
+|-----------|------|-------------|-----------|
+| `queryLayers` | `QueryLayers` | Structured query configuration object | No |
+
+**Returns:** `Promise<string>`
+
+**Example:**
+
+```typescript
+const sql = await usersTable.toSql({
+  base: {
+    from: 'users',
+    where: [{ column: 'status', operator: '=', value: 'active' }],
+  },
+  final: { limit: 10 },
+});
+
+console.log(sql);
+// Output: SELECT * FROM "users" WHERE status = @status LIMIT 10
+```
+
+---
+
+### QueryHelperClient (getter)
+
+Returns the internal `Query` instance used by this table. Useful for advanced operations that bypass the `Table` abstraction.
+
+**Returns:** `Query`
 
 ---
 
@@ -273,42 +365,59 @@ console.log('Table dropped successfully');
 import { Table } from '@kirbkis/database-handler-core';
 
 // Create a table instance
-const usersTable = new Table('users');
+const usersTable = new Table({ name: 'users' });
+
+// Check if table exists
+const exists = await usersTable.exists();
+console.log('Table exists:', exists);
 
 // Get table information
 const columns = await usersTable.ReadableTableColumnInformation();
 console.log('Table columns:', columns);
 
 // Insert a new user
-const newUser = await usersTable.Insert({
-    name: 'Jane Doe',
-    email: 'jane@example.com',
-    age: 25,
-    status: 'active'
+const newUser = await usersTable.CreateRecord({
+  name: 'Jane Doe',
+  email: 'jane@example.com',
+  age: 25,
+  status: 'active',
 });
 
 // Fetch active users
-const activeUsers = await usersTable.Records({
-    where: { status: 'active' },
-    orderBy: 'name',
-    limit: 10
+const activeUsers = await usersTable.FetchRecords({
+  base: {
+    from: 'users',
+    where: [{ column: 'status', operator: '=', value: 'active' }],
+    orderBy: [{ column: 'name', direction: 'ASC' }],
+  },
+  final: { limit: 10 },
 });
 
 // Fetch a specific user
-const user = await usersTable.Record({
-    where: { email: 'jane@example.com' }
+const user = await usersTable.FetchSingleRecord({
+  base: {
+    from: 'users',
+    where: [{ column: 'email', operator: '=', value: 'jane@example.com' }],
+  },
 });
 
 // Get total count
 const totalUsers = await usersTable.RecordsCount();
 
 // Join with posts table
-const usersWithPosts = await usersTable.Join({
-    fromTable: 'posts',
-    type: 'LEFT',
-    on: { 'user_id': 'id' }
-}, {
-    where: { 'users.status': 'active' }
+const usersWithPosts = await usersTable.FetchJoined({
+  base: {
+    from: 'users',
+    joins: [
+      {
+        fromTable: 'posts',
+        baseTable: 'users',
+        joinType: 'LEFT',
+        on: { user_id: 'id' },
+      },
+    ],
+    where: [{ column: 'users.status', operator: '=', value: 'active' }],
+  },
 });
 
 console.log('Users with posts:', usersWithPosts);
@@ -318,9 +427,9 @@ console.log('Users with posts:', usersWithPosts);
 
 ## Notes
 
-- All query operations support parameterized queries to prevent SQL injection
-- The `where` parameter accepts key-value pairs or objects containing operators, which are then automatically transformed into SQL WHERE clause conditions
-- JOIN operations automatically organize results by table, making it easy to work with related data
-- Use `select` option to fetch only the columns you need for better performance
-- The `Record()` method is a convenience wrapper around `Records()` with `limit: 1`
-
+- All query operations use parameterized queries to prevent SQL injection
+- The `where` parameter in `QueryLayers` accepts `QueryComparisonParameters[]` arrays, supporting operators like `=`, `!=`, `<`, `<=`, `>`, `>=`, `LIKE`, `IN`, and `NOT IN`
+- `FetchJoined()` automatically organizes results by table, nesting joined table columns under the joined table's name
+- Use `base.select` to fetch only specific columns for better performance
+- `FetchSingleRecord()` is a convenience wrapper around `FetchRecords()` with `final.limit: 1`
+- `toSql()` is useful for debugging — it returns the SQL that would run without executing it
